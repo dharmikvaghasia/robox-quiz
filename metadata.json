@@ -1,0 +1,6 @@
+{
+  "name": "Robox Quiz",
+  "description": "Robox Quiz - Test your trivia knowledge across RBX, Gaming, Math, Sports, History, and earn coins!",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
