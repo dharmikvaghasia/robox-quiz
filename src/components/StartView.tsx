@@ -2,13 +2,14 @@ import React, { useState, useMemo } from 'react';
 import { useAllContext } from '../context/AppContext';
 import QUIZZES_DATA, { QuizItem } from '../data/quizzes';
 import { Play } from 'lucide-react';
+import { H5RewardedAd } from './H5RewardedAd';
 
 export const StartView: React.FC = () => {
-  const { coins, updateCoins, navigateTo, claimRewardAd } = useAllContext();
+  const { coins, updateCoins, navigateTo } = useAllContext();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [showLowCoinsModal, setShowLowCoinsModal] = useState<boolean>(false);
-  const [pendingQuizToPlay, setPendingQuizToPlay] = useState<QuizItem | null>(null);
+  const [rewardAdRequestId, setRewardAdRequestId] = useState<number | null>(null);
 
   // Compute categories array with 'All' first, then 'RBX', then alphabetical
   const categories = useMemo(() => {
@@ -28,7 +29,6 @@ export const StartView: React.FC = () => {
 
   const handlePlayClick = (quiz: QuizItem) => {
     if (coins < quiz.fees) {
-      setPendingQuizToPlay(quiz);
       setShowLowCoinsModal(true);
       return;
     }
@@ -39,12 +39,7 @@ export const StartView: React.FC = () => {
   };
 
   const handleWatchAdReward = () => {
-    claimRewardAd(() => {
-      setShowLowCoinsModal(false);
-      if (pendingQuizToPlay && coins + 100 >= pendingQuizToPlay.fees) {
-        // Can optionally auto start or let user click
-      }
-    });
+    setRewardAdRequestId(previous => (previous ?? 0) + 1);
   };
 
   return (
@@ -141,6 +136,16 @@ export const StartView: React.FC = () => {
           </div>
         </div>
       )}
+      <H5RewardedAd
+        requestId={rewardAdRequestId}
+        allowContinueWithoutAd={false}
+        onComplete={() => {
+          setRewardAdRequestId(null);
+          updateCoins(100, 'credit');
+          setShowLowCoinsModal(false);
+        }}
+        onDismiss={() => setRewardAdRequestId(null)}
+      />
     </div>
   );
 };

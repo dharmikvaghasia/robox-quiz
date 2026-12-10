@@ -3,7 +3,7 @@ import { useAllContext } from '../context/AppContext';
 import { QuizItem } from '../data/quizzes';
 import { ChevronRight, RotateCcw, Home, Star, XCircle, Award, Sparkles, ImageOff } from 'lucide-react';
 import { GoogleAd } from './GoogleAd';
-import { GoogleRewardedAd } from './GoogleRewardedAd';
+import { H5RewardedAd } from './H5RewardedAd';
 
 interface QuizViewProps {
   quiz: QuizItem;
@@ -526,7 +526,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
           </div>
         )}
       </div>
-      <GoogleRewardedAd
+      <H5RewardedAd
         requestId={doubleCoinsAdRequestId}
         allowContinueWithoutAd={false}
         onComplete={() => {
@@ -539,7 +539,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
         }}
         onDismiss={() => setDoubleCoinsAdRequestId(null)}
       />
-      <GoogleRewardedAd
+      <H5RewardedAd
         requestId={optionAdRequestId}
         onComplete={() => {
           const optionId = pendingOptionId;

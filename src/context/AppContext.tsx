@@ -12,7 +12,6 @@ interface AppContextType {
   setActiveQuizId: (quizId: string) => void;
   currentRoute: string;
   navigateTo: (route: string, quizId?: string) => void;
-  claimRewardAd: (onSuccess?: () => void) => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
 }
@@ -163,12 +162,6 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const claimRewardAd = useCallback((onSuccess?: () => void) => {
-    // Mimic the rewarded ad completion: awards 100 coins
-    updateCoins(100, 'credit');
-    if (onSuccess) onSuccess();
-  }, [updateCoins]);
-
   const activeQuiz = QUIZZES_DATA.find(q => q.quizId === activeQuizId) || QUIZZES_DATA[42] || QUIZZES_DATA[0];
 
   return (
@@ -184,7 +177,6 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setActiveQuizId,
         currentRoute,
         navigateTo,
-        claimRewardAd,
         toastMessage,
         showToast,
       }}
