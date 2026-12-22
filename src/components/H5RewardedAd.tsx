@@ -130,18 +130,20 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
           adBreakDone: placementInfo => {
             if (!active || resolved || timedOut) return;
             clearStartTimeout();
-            if (rewardStarted && placementInfo?.breakStatus === 'viewed') {
-              finish(true);
-              return;
-            }
             if (placementInfo?.breakStatus === 'dismissed') {
               finish(false);
               return;
             }
+            if (rewardStarted) {
+              finish(true);
+              return;
+            }
+            if (allowContinueWithoutAd) {
+              finish(true);
+              return;
+            }
             setErrorMessage(
-              rewardStarted
-                ? 'The ad finished, but its reward could not be verified. Please continue or try again.'
-                : 'No H5 rewarded ad is available right now.',
+              'No H5 rewarded ad is available right now.',
             );
             setStatus('unavailable');
           },
