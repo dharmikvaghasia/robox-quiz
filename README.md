@@ -22,7 +22,8 @@ its answer choices. AdSense must approve the site and ad unit before live ads
 can be served.
 
 Rewarded ads use Google's `window.adBreak` Ad Placement API for quiz rewards
-and the low-coins reward. The required GPT and AdSense scripts are loaded from
-`index.html`. Coins are granted only from the `adViewed` callback. Ads are only
+and the low-coins reward. `index.html` installs the `adBreak` and `adConfig`
+queue wrappers before the app starts, and loads the required GPT and AdSense
+scripts. Coins are granted only from the `adViewed` callback. Ads are only
 served when the AdSense account, site, and rewarded-ad inventory are eligible;
 the API may also decide not to show an ad for a particular request.

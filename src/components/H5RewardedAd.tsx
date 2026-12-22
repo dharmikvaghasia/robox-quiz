@@ -23,6 +23,8 @@ interface H5RewardedAdProps {
   allowContinueWithoutAd?: boolean;
 }
 
+let adConfigInitialized = false;
+
 export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
   requestId,
   onComplete,
@@ -34,7 +36,6 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
   const onCompleteRef = useRef(onComplete);
   const onDismissRef = useRef(onDismiss);
   const startAdRef = useRef<() => void>(() => {});
-  const adConfigInitialized = useRef(false);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -73,9 +74,9 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
 
       setStatus('loading');
       try {
-        if (!adConfigInitialized.current) {
+        if (!adConfigInitialized) {
           window.adConfig({ preloadAdBreaks: 'on', sound: 'off' });
-          adConfigInitialized.current = true;
+          adConfigInitialized = true;
         }
 
         window.adBreak({
