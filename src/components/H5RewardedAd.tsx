@@ -84,6 +84,7 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
     dismissRef.current = () => finish(false);
 
     startAdRef.current = () => {
+      console.log("CLick")
       if (typeof window.adBreak !== 'function' || typeof window.adConfig !== 'function') {
         setErrorMessage('Google rewarded ads have not loaded. Please try again in a moment.');
         setStatus('unavailable');

@@ -8,6 +8,8 @@ import { Coins } from 'lucide-react';
 const MainLayout: React.FC = () => {
   const { currentRoute, activeQuiz, toastMessage } = useAllContext();
 
+  
+
   return (
     <div className="w-full min-h-screen bg-[url('/images/background/background.png')] bg-center bg-repeat flex justify-center items-start py-0 sm:py-4">
       {/* Phone/Container Card Frame */}
