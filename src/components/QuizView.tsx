@@ -140,18 +140,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
     );
   }
 
-  const handleSelectOption = (optionId: string, afterRewardedAd = false) => {
-    if (isAnswerSubmitted || pendingOptionIdRef.current !== null) return;
-
-    if ([0, 2, 4].includes(currentIndex) && !afterRewardedAd) {
-      pendingOptionIdRef.current = optionId;
-      setSelectedOptionId(optionId);
-      setAnswersMap(prev => ({ ...prev, [currentQuestion.id]: optionId }));
-      optionAdRequestCounter.current += 1;
-      setOptionAdRequestId(optionAdRequestCounter.current);
-      return;
-    }
-
+  const submitOption = (optionId: string) => {
     setSelectedOptionId(optionId);
     setAnswersMap(prev => ({ ...prev, [currentQuestion.id]: optionId }));
     setIsAnswerSubmitted(true);
@@ -167,6 +156,21 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
       setCoinsForThisQuestion(0);
       setCanDoubleCoins(false);
     }
+  };
+
+  const handleSelectOption = (optionId: string) => {
+    if (isAnswerSubmitted || pendingOptionIdRef.current !== null) return;
+
+    if ([0, 2, 4].includes(currentIndex)) {
+      pendingOptionIdRef.current = optionId;
+      setSelectedOptionId(optionId);
+      setAnswersMap(prev => ({ ...prev, [currentQuestion.id]: optionId }));
+      optionAdRequestCounter.current += 1;
+      setOptionAdRequestId(optionAdRequestCounter.current);
+      return;
+    }
+
+    submitOption(optionId);
   };
 
   const handleNextQuestion = () => {
@@ -543,10 +547,10 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
       <H5RewardedAd
         requestId={optionAdRequestId}
         onComplete={() => {
-          const optionId = pendingOptionIdRef.current;
+          const optionId = pendingOptionIdRef.current || selectedOptionId;
           pendingOptionIdRef.current = null;
           setOptionAdRequestId(null);
-          if (optionId) handleSelectOption(optionId, true);
+          if (optionId) submitOption(optionId);
         }}
         onDismiss={() => {
           setOptionAdRequestId(null);
