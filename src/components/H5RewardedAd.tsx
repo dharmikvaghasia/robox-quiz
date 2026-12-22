@@ -4,6 +4,7 @@ interface H5AdBreakOptions {
   type: 'reward';
   name: string;
   beforeReward: (showAd: () => void) => void;
+  afterAd: () => void;
   adViewed: () => void;
   adDismissed: () => void;
   adBreakDone: (placementInfo?: { breakStatus?: string }) => void;
@@ -118,6 +119,10 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
               setErrorMessage(error instanceof Error ? error.message : 'Could not display the H5 rewarded ad.');
               setStatus('unavailable');
             }
+          },
+          afterAd: () => {
+            if (!active || resolved || timedOut || !rewardStarted) return;
+            finish(true);
           },
           adViewed: () => {
             if (!active || resolved || timedOut) return;

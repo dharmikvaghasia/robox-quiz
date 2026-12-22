@@ -24,7 +24,7 @@ can be served.
 Rewarded ads use Google's `window.adBreak` Ad Placement API for quiz rewards
 and the low-coins reward. `index.html` installs the `adBreak` and `adConfig`
 queue wrappers before the app starts, and loads the required GPT and AdSense
-scripts. Rewards are granted after `adViewed`, or when `adBreakDone` confirms an
-ad placement that started was not dismissed. Ads are only
+scripts. Started rewarded ads resolve through `adViewed` or the post-ad
+callbacks; `adDismissed` cancels the reward. Ads are only
 served when the AdSense account, site, and rewarded-ad inventory are eligible;
 the API may also decide not to show an ad for a particular request.

@@ -99,13 +99,13 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
 
   // Auto-advance if wrong answer after brief delay (authentic to original code)
   useEffect(() => {
-    if (selectedOptionId && currentQuestion && !isAnswerMatch(selectedOptionId, currentQuestion.answer)) {
+    if (isAnswerSubmitted && selectedOptionId && currentQuestion && !isAnswerMatch(selectedOptionId, currentQuestion.answer)) {
       const timer = setTimeout(() => {
         handleNextQuestion();
       }, 1400);
       return () => clearTimeout(timer);
     }
-  }, [selectedOptionId, currentQuestion]);
+  }, [isAnswerSubmitted, selectedOptionId, currentQuestion]);
 
   useEffect(() => {
     if (!isRbxQuiz) return;
@@ -141,10 +141,12 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
   }
 
   const handleSelectOption = (optionId: string, afterRewardedAd = false) => {
-    if (selectedOptionId) return; // already answered
+    if (isAnswerSubmitted || pendingOptionIdRef.current !== null) return;
 
     if ([0, 2, 4].includes(currentIndex) && !afterRewardedAd) {
       pendingOptionIdRef.current = optionId;
+      setSelectedOptionId(optionId);
+      setAnswersMap(prev => ({ ...prev, [currentQuestion.id]: optionId }));
       optionAdRequestCounter.current += 1;
       setOptionAdRequestId(optionAdRequestCounter.current);
       return;
