@@ -64,7 +64,8 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setThreshold(50);
         setFirstTime(false);
       } else {
-        setCoins(parseInt(storedCoins, 10) || 100);
+        const storedCoinBalance = Number(storedCoins);
+        setCoins(Number.isFinite(storedCoinBalance) && storedCoinBalance >= 0 ? storedCoinBalance : 100);
         setThreshold(storedThreshold ? JSON.parse(storedThreshold) : 50);
         setFirstTime(false);
       }

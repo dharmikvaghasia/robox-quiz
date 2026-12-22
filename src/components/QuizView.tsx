@@ -75,7 +75,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
   const [doubleCoinsAdRequestId, setDoubleCoinsAdRequestId] = useState<number | null>(null);
   const doubleCoinsAdRequestCounter = React.useRef(0);
   const [optionAdRequestId, setOptionAdRequestId] = useState<number | null>(null);
-  const [pendingOptionId, setPendingOptionId] = useState<string | null>(null);
+  const pendingOptionIdRef = React.useRef<string | null>(null);
   const optionAdRequestCounter = React.useRef(0);
 
   const questions = isRbxQuiz ? (quiz?.questions || []).slice(0, 10) : (quiz?.questions || []);
@@ -125,7 +125,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
       setIsFinished(false);
       setCanDoubleCoins(false);
       setOptionAdRequestId(null);
-      setPendingOptionId(null);
+      pendingOptionIdRef.current = null;
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -144,7 +144,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
     if (selectedOptionId) return; // already answered
 
     if ([0, 2, 4].includes(currentIndex) && !afterRewardedAd) {
-      setPendingOptionId(optionId);
+      pendingOptionIdRef.current = optionId;
       optionAdRequestCounter.current += 1;
       setOptionAdRequestId(optionAdRequestCounter.current);
       return;
@@ -227,7 +227,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
     setCanDoubleCoins(false);
     setDoubleCoinsAdRequestId(null);
     setOptionAdRequestId(null);
-    setPendingOptionId(null);
+    pendingOptionIdRef.current = null;
   };
 
   return (
@@ -376,7 +376,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
             {coinsDoubledNotice && (
               <div className="w-full flex justify-center items-center gap-2 rounded-full p-2 mt-2 font-medium text-sm border border-[#00C950]/40 bg-[#00C950]/20 text-[#05DF72]">
                 <span>🎉</span>
-                <span>Coins doubled! 100 coins credited</span>
+                <span>Coins doubled! +{coinsForThisQuestion} coins credited</span>
               </div>
             )}
 
@@ -531,10 +531,9 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
         allowContinueWithoutAd={false}
         onComplete={() => {
           setDoubleCoinsAdRequestId(null);
-          updateCoins(100, 'credit');
-          setTotalSessionCoins(prev => prev + 100);
+          updateCoins(coinsForThisQuestion, 'credit');
+          setTotalSessionCoins(prev => prev + coinsForThisQuestion);
           setCanDoubleCoins(false);
-          setIsAnswerSubmitted(false);
           setCoinsDoubledNotice(true);
         }}
         onDismiss={() => setDoubleCoinsAdRequestId(null)}
@@ -542,14 +541,14 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
       <H5RewardedAd
         requestId={optionAdRequestId}
         onComplete={() => {
-          const optionId = pendingOptionId;
+          const optionId = pendingOptionIdRef.current;
+          pendingOptionIdRef.current = null;
           setOptionAdRequestId(null);
-          setPendingOptionId(null);
           if (optionId) handleSelectOption(optionId, true);
         }}
         onDismiss={() => {
           setOptionAdRequestId(null);
-          setPendingOptionId(null);
+          pendingOptionIdRef.current = null;
         }}
       />
     </div>

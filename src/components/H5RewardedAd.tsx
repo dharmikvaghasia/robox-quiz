@@ -6,7 +6,7 @@ interface H5AdBreakOptions {
   beforeReward: (showAd: () => void) => void;
   adViewed: () => void;
   adDismissed: () => void;
-  adBreakDone: () => void;
+  adBreakDone: (placementInfo?: { breakStatus?: string }) => void;
 }
 
 declare global {
@@ -24,6 +24,7 @@ interface H5RewardedAdProps {
 }
 
 let adConfigInitialized = false;
+const AD_START_TIMEOUT_MS = 10_000;
 
 export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
   requestId,
@@ -36,6 +37,8 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
   const onCompleteRef = useRef(onComplete);
   const onDismissRef = useRef(onDismiss);
   const startAdRef = useRef<() => void>(() => {});
+  const continueRef = useRef<() => void>(() => {});
+  const dismissRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -47,23 +50,37 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
       setStatus('idle');
       setErrorMessage(null);
       startAdRef.current = () => {};
+      continueRef.current = () => {};
+      dismissRef.current = () => {};
       return;
     }
 
     let active = true;
     let resolved = false;
     let rewardStarted = false;
+    let timedOut = false;
+    let startTimeout: number | null = null;
     setStatus('ready');
     setErrorMessage(null);
+
+    const clearStartTimeout = () => {
+      if (startTimeout !== null) {
+        window.clearTimeout(startTimeout);
+        startTimeout = null;
+      }
+    };
 
     const finish = (completed: boolean) => {
       if (resolved) return;
       resolved = true;
+      clearStartTimeout();
       if (!active) return;
       setStatus('idle');
       if (completed) onCompleteRef.current();
       else onDismissRef.current();
     };
+    continueRef.current = () => finish(true);
+    dismissRef.current = () => finish(false);
 
     startAdRef.current = () => {
       if (typeof window.adBreak !== 'function' || typeof window.adConfig !== 'function') {
@@ -73,6 +90,13 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
       }
 
       setStatus('loading');
+      startTimeout = window.setTimeout(() => {
+        if (!active || resolved || rewardStarted) return;
+        timedOut = true;
+        setErrorMessage('No rewarded ad started within 10 seconds. Please try again.');
+        setStatus('unavailable');
+      }, AD_START_TIMEOUT_MS);
+
       try {
         if (!adConfigInitialized) {
           window.adConfig({ preloadAdBreaks: 'on', sound: 'off' });
@@ -83,31 +107,47 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
           type: 'reward',
           name: 'rewarded-ad',
           beforeReward: showAd => {
-            if (!active || resolved) return;
+            if (!active || resolved || timedOut) return;
             rewardStarted = true;
+            clearStartTimeout();
             setStatus('showing');
             try {
               showAd();
             } catch (error) {
+              clearStartTimeout();
               setErrorMessage(error instanceof Error ? error.message : 'Could not display the H5 rewarded ad.');
               setStatus('unavailable');
             }
           },
           adViewed: () => {
-            if (!active || resolved) return;
+            if (!active || resolved || timedOut) return;
             finish(true);
           },
           adDismissed: () => {
-            if (!active || resolved) return;
+            if (!active || resolved || timedOut) return;
             finish(false);
           },
-          adBreakDone: () => {
-            if (!active || resolved || rewardStarted) return;
-            setErrorMessage('No H5 rewarded ad is available right now.');
+          adBreakDone: placementInfo => {
+            if (!active || resolved || timedOut) return;
+            clearStartTimeout();
+            if (rewardStarted && placementInfo?.breakStatus === 'viewed') {
+              finish(true);
+              return;
+            }
+            if (placementInfo?.breakStatus === 'dismissed') {
+              finish(false);
+              return;
+            }
+            setErrorMessage(
+              rewardStarted
+                ? 'The ad finished, but its reward could not be verified. Please continue or try again.'
+                : 'No H5 rewarded ad is available right now.',
+            );
             setStatus('unavailable');
           },
         });
       } catch (error) {
+        clearStartTimeout();
         setErrorMessage(error instanceof Error ? error.message : 'Could not start the H5 rewarded ad.');
         setStatus('unavailable');
       }
@@ -115,7 +155,10 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
 
     return () => {
       active = false;
+      clearStartTimeout();
       startAdRef.current = () => {};
+      continueRef.current = () => {};
+      dismissRef.current = () => {};
     };
   }, [requestId]);
 
@@ -152,7 +195,7 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
           {status === 'unavailable' && allowContinueWithoutAd && (
             <button
               type="button"
-              onClick={onCompleteRef.current}
+              onClick={() => continueRef.current()}
               className="flex-1 rounded-xl bg-[#ffb540] px-4 py-3 font-bold text-black"
             >
               Continue
@@ -161,7 +204,7 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
           {status !== 'loading' && status !== 'showing' && (
             <button
               type="button"
-              onClick={onDismissRef.current}
+              onClick={() => dismissRef.current()}
               className="flex-1 rounded-xl bg-white/10 px-4 py-3 font-semibold text-white"
             >
               {status === 'unavailable' ? 'Close' : 'Cancel'}
