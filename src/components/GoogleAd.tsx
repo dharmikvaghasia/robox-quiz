@@ -15,12 +15,12 @@ export const GoogleAd: React.FC = () => {
   useEffect(() => {
     if (!clientId || !adSlotId || initialized.current || !adRef.current) return;
 
-    const scriptSelector = `script[data-adsense-client="${clientId}"]`;
+    const scriptSelector = `script[data-ad-client="${clientId}"]`;
     if (!document.querySelector(scriptSelector)) {
       const script = document.createElement('script');
       script.async = true;
       script.crossOrigin = 'anonymous';
-      script.dataset.adsenseClient = String(clientId);
+      script.dataset.adClient = String(clientId);
       script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(clientId)}`;
       document.head.appendChild(script);
     }

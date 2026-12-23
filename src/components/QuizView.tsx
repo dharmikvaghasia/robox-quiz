@@ -174,6 +174,8 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
   };
 
   const handleNextQuestion = () => {
+    if (!isAnswerSubmitted || !selectedOptionId || pendingOptionIdRef.current !== null) return;
+
     setSelectedOptionId(null);
     setIsAnswerSubmitted(false);
     setCoinsForThisQuestion(0);
@@ -388,10 +390,10 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
 
             {/* NEXT Button */}
             <button
-              disabled={!selectedOptionId}
+              disabled={!isAnswerSubmitted || !selectedOptionId || pendingOptionIdRef.current !== null}
               onClick={handleNextQuestion}
               className={`w-full flex justify-center items-center p-2 gap-1.5 text-white rounded-lg font-bold uppercase transition-all shadow-md ${
-                !selectedOptionId
+                !isAnswerSubmitted || !selectedOptionId || pendingOptionIdRef.current !== null
                   ? 'greenGradientWithShadowDisabled'
                   : 'greenGradientWithShadow cursor-pointer active:scale-98'
               } ${isAnswerSubmitted ? 'mt-1' : 'mt-2'}`}

@@ -4,7 +4,7 @@ interface H5AdBreakOptions {
   type: 'reward';
   name: string;
   beforeReward: (showAd: () => void) => void;
-  afterAd: () => void;
+  afterAd?: () => void;
   adViewed: () => void;
   adDismissed: () => void;
   adBreakDone: (placementInfo?: { breakStatus?: string }) => void;
@@ -26,6 +26,7 @@ interface H5RewardedAdProps {
 
 let adConfigInitialized = false;
 const AD_START_TIMEOUT_MS = 10_000;
+const AD_COMPLETION_TIMEOUT_MS = 120_000;
 
 export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
   requestId,
@@ -113,6 +114,12 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
             rewardStarted = true;
             clearStartTimeout();
             setStatus('showing');
+            startTimeout = window.setTimeout(() => {
+              if (!active || resolved || timedOut) return;
+              timedOut = true;
+              setErrorMessage('The rewarded ad did not finish in time. Please try again.');
+              setStatus('unavailable');
+            }, AD_COMPLETION_TIMEOUT_MS);
             try {
               showAd();
             } catch (error) {
@@ -120,10 +127,6 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
               setErrorMessage(error instanceof Error ? error.message : 'Could not display the H5 rewarded ad.');
               setStatus('unavailable');
             }
-          },
-          afterAd: () => {
-            if (!active || resolved || timedOut || !rewardStarted) return;
-            finish(true);
           },
           adViewed: () => {
             if (!active || resolved || timedOut) return;
@@ -140,7 +143,7 @@ export const H5RewardedAd: React.FC<H5RewardedAdProps> = ({
               finish(false);
               return;
             }
-            if (rewardStarted) {
+            if (placementInfo?.breakStatus === 'viewed') {
               finish(true);
               return;
             }
