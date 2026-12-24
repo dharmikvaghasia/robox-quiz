@@ -11,6 +11,16 @@
    `npm install`
 2. Run the app:
    `npm run dev`
+3. Run with local-only test ads:
+   `npm run dev:test`
+
+`npm run dev:test` shows a placeholder for display ads and enables Google's
+Ad Placement API testing mode (`data-adbreak-test="on"`) for rewarded ads.
+Google's test mode displays mock rewarded ads instead of requesting real ads.
+See [Google's Ad Placement API testing modes](https://developers.google.com/ad-placement/docs/test)
+for test behavior, including the alternating ad/no-ad scenarios.
+Use the regular `npm run dev` and `npm run build` commands for the live-ad
+integration.
 
 ## Google AdSense
 

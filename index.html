@@ -13,15 +13,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <script async src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"></script>
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4575195873243785"
-      data-overlays="bottom"
-      data-ad-client="ca-pub-4575195873243785"
-      crossorigin="anonymous"
-    ></script>
-    <script>
+    <script type="module">
+      const isAdTestMode = import.meta.env.VITE_AD_MODE === 'test';
       window.adsbygoogle = window.adsbygoogle || [];
       window.adBreak = window.adBreak || function (options) {
         window.adsbygoogle.push(options);
@@ -29,6 +22,25 @@
       window.adConfig = window.adConfig || function (options) {
         window.adsbygoogle.push(options);
       };
+
+      if (!isAdTestMode) {
+        const gptScript = document.createElement('script');
+        gptScript.async = true;
+        gptScript.src = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js';
+        document.head.appendChild(gptScript);
+      }
+
+      const adsenseScript = document.createElement('script');
+      adsenseScript.async = true;
+      adsenseScript.crossOrigin = 'anonymous';
+      adsenseScript.dataset.adClient = 'ca-pub-4575195873243785';
+      if (isAdTestMode) {
+        adsenseScript.dataset.adbreakTest = 'on';
+      } else {
+        adsenseScript.dataset.overlays = 'bottom';
+      }
+      adsenseScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4575195873243785';
+      document.head.appendChild(adsenseScript);
     </script>
   </head>
   <body>

@@ -6,6 +6,7 @@ interface AdSenseWindow extends Window {
 
 const clientId = 'ca-pub-4575195873243785';
 const adSlotId = '9852606619';
+const isTestAdMode = import.meta.env.VITE_AD_MODE === 'test';
 
 
 export const GoogleAd: React.FC = () => {
@@ -13,7 +14,7 @@ export const GoogleAd: React.FC = () => {
   const initialized = useRef(false);
 
   useEffect(() => {
-    if (!clientId || !adSlotId || initialized.current || !adRef.current) return;
+    if (isTestAdMode || !clientId || !adSlotId || initialized.current || !adRef.current) return;
 
     const scriptSelector = `script[data-ad-client="${clientId}"]`;
     if (!document.querySelector(scriptSelector)) {
@@ -40,7 +41,11 @@ export const GoogleAd: React.FC = () => {
       <p className="mb-1 text-center text-[10px] font-semibold uppercase tracking-[0.3em] text-white/40">
         Advertisement
       </p>
-      {clientId && adSlotId ? (
+      {isTestAdMode ? (
+        <div className="flex min-h-[250px] items-center justify-center rounded-lg border border-dashed border-white/15 text-center text-xs font-semibold tracking-wider text-white/45">
+          TEST AD - Local simulation
+        </div>
+      ) : clientId && adSlotId ? (
         <ins
           className="adsbygoogle block min-h-[250px] w-full"
           style={{ display: 'block' }}

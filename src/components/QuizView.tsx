@@ -173,6 +173,13 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
     submitOption(optionId);
   };
 
+  const submitPendingOption = () => {
+    const optionId = pendingOptionIdRef.current;
+    pendingOptionIdRef.current = null;
+    setOptionAdRequestId(null);
+    if (optionId) submitOption(optionId);
+  };
+
   const handleNextQuestion = () => {
     if (!isAnswerSubmitted || !selectedOptionId || pendingOptionIdRef.current !== null) return;
 
@@ -548,16 +555,8 @@ export const QuizView: React.FC<QuizViewProps> = ({ quiz }) => {
       />
       <H5RewardedAd
         requestId={optionAdRequestId}
-        onComplete={() => {
-          const optionId = pendingOptionIdRef.current || selectedOptionId;
-          pendingOptionIdRef.current = null;
-          setOptionAdRequestId(null);
-          if (optionId) submitOption(optionId);
-        }}
-        onDismiss={() => {
-          setOptionAdRequestId(null);
-          pendingOptionIdRef.current = null;
-        }}
+        onComplete={submitPendingOption}
+        onDismiss={submitPendingOption}
       />
     </div>
   );
